@@ -566,7 +566,14 @@ async function exportPDF(evt){
   if(btn){ btn.textContent = 'Gerando PDF...'; btn.disabled = true; }
 
   const el = document.getElementById('a4page');
+  const container = document.getElementById('scaleContainer');
   const filename = (state.personal.name || 'curriculo').trim().replace(/\s+/g,'_') + '_Curriculo.pdf';
+
+  // A folha fica visualmente "encolhida" (CSS transform: scale) pra caber na tela do
+  // celular. Isso confunde a captura da imagem (texto fica duplicado/fantasma).
+  // Por isso desligamos o encolhimento visual só durante a captura, e religamos depois.
+  const prevTransform = container.style.transform;
+  container.style.transform = 'none';
 
   try{
     // Captura a folha em alta resolução, sempre a partir do tamanho real (794px = A4),
@@ -619,6 +626,9 @@ async function exportPDF(evt){
     console.error('Erro ao gerar PDF:', err);
     alert('Não foi possível gerar o PDF. Tente novamente. Se o problema persistir, use a exportação em Word.');
   }finally{
+    // Religa o encolhimento visual da folha pra caber na tela do celular de novo.
+    container.style.transform = prevTransform;
+    fitScale();
     if(btn){ btn.textContent = originalLabel; btn.disabled = false; }
   }
 }
